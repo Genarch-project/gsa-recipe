@@ -7,7 +7,7 @@
 pkgbase=aranicy
 pkgname=(aranicy
          aranicy-collector)
-pkgver=1.0.0.r2.g65a911c
+pkgver=1.0.1.r0.g84bff64
 pkgrel=1
 pkgdesc="Auto-nice daemon in Rust (ananicy-compatible rules, learned nice bias)"
 arch=('x86_64')

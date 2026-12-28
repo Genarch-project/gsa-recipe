@@ -1,11 +1,11 @@
 pkgbase = gsa-pm
 	pkgdesc = Native package manager engine for the Genarch recipe catalog
-	pkgver = 0.1.1+r1+g4a47dccb07c1
+	pkgver = 0.1.1+r2+g7d3e05de1578
 	pkgrel = 1
 	url = https://github.com/Genarch-project/gsa-pm
 	arch = x86_64
 	license = MIT
-	makedepends = rust
+	makedepends = rust>=1.101
 	depends = gcc-libs
 	depends = glibc
 	depends = git

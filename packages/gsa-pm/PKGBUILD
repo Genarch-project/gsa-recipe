@@ -25,7 +25,7 @@
 # vendored and nothing is fetched without a hash check.
 
 pkgname=gsa-pm
-pkgver=0.1.1+r1+g4a47dccb07c1
+pkgver=0.1.1+r2+g7d3e05de1578
 pkgrel=1
 pkgdesc='Native package manager engine for the Genarch recipe catalog'
 arch=('x86_64')
@@ -34,7 +34,7 @@ license=('MIT')
 depends=('gcc-libs' 'glibc' 'git' 'curl' 'pacman' 'sudo' 'util-linux')
 # rust: rustc + cargo. mold stays undeclared — probed in
 # build() like every house recipe.
-makedepends=('rust')
+makedepends=('rust>=1.101')
 # !debug: the release profile carries no debug info (house style: mold-git).
 options=('!debug')
 # /etc/gsa is the engine's own configuration baseline (contract §B.11). The two

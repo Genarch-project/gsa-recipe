@@ -983,7 +983,7 @@
             "Auto-nice daemon in Rust (ananicy-compatible rules, learned nice bias)"
           ],
           "pkgver": [
-            "1.0.0.r2.g65a911c"
+            "1.0.1.r0.g84bff64"
           ],
           "pkgrel": [
             "1"
@@ -1020,7 +1020,7 @@
               "libbpf"
             ],
             "optdepends": [
-              "aranicy-collector=1.0.0.r2.g65a911c: dynamic nice bias learning"
+              "aranicy-collector=1.0.1.r0.g84bff64: dynamic nice bias learning"
             ],
             "conflicts": [
               "ananicy-cpp"
@@ -1049,10 +1049,10 @@
       },
       "topology": {},
       "bundle": {
-        "url": "https://github.com/Genarch-project/gsa-recipe/releases/download/catalog-2026-12-28-2/b0a932bf8ec9f1d62389a458dd536e19cc18251c08760a24a9b419203bcde9b5.tar.gz",
-        "sha256": "b0a932bf8ec9f1d62389a458dd536e19cc18251c08760a24a9b419203bcde9b5"
+        "url": "https://github.com/Genarch-project/gsa-recipe/releases/download/catalog-2026-12-28-3/3b1ef752b7ac330e8476d9da614e66567c6feccdb1153874a041dee9e973a6e0.tar.gz",
+        "sha256": "3b1ef752b7ac330e8476d9da614e66567c6feccdb1153874a041dee9e973a6e0"
       },
-      "source_tree": "c666be017226a9ef1c07bdc513a1fdb599d71709"
+      "source_tree": "a0a7c49b8b3c400cd15250f04f1371e25bbcad4d"
     },
     {
       "id": "aspell",
@@ -13242,7 +13242,7 @@
             "Native package manager engine for the Genarch recipe catalog"
           ],
           "pkgver": [
-            "0.1.1+r1+g4a47dccb07c1"
+            "0.1.1+r2+g7d3e05de1578"
           ],
           "pkgrel": [
             "1"
@@ -13257,7 +13257,7 @@
             "MIT"
           ],
           "makedepends": [
-            "rust"
+            "rust>=1.101"
           ],
           "depends": [
             "gcc-libs",
@@ -13289,10 +13289,10 @@
       },
       "topology": {},
       "bundle": {
-        "url": "https://github.com/Genarch-project/gsa-recipe/releases/download/catalog-2026-12-28-2/c00a2458513a1b37b17a545a54bc5d1965a90299efc0bd017c906be71c045a42.tar.gz",
-        "sha256": "c00a2458513a1b37b17a545a54bc5d1965a90299efc0bd017c906be71c045a42"
+        "url": "https://github.com/Genarch-project/gsa-recipe/releases/download/catalog-2026-12-28-3/173c51f93a079b3f3aee82cf67dc950a73473500de90f2ef9386c38e1300f7e7.tar.gz",
+        "sha256": "173c51f93a079b3f3aee82cf67dc950a73473500de90f2ef9386c38e1300f7e7"
       },
-      "source_tree": "dd2d7decc64cabb1f46070655ac50459f5a30771"
+      "source_tree": "a89941e4dbcf580b0894bdbdf5bb34e1a05c09dd"
     },
     {
       "id": "gspell",
