@@ -1,26 +1,40 @@
-# Contributing
+# Contributing recipes
 
-Contributions should improve a recipe or the `gsa` engine for a clean Arch
-checkout. **This set is maintained for AMD laptops** — AMD CPUs with
-amdgpu/radeon graphics — and the hardware-support trims follow from that
-target: a recipe may drop Intel- and NVIDIA-only firmware, drivers and code
-paths, and should name the platform or family it trims against, so a reader can
-see what the recipe no longer covers. Non-AMD paths stay when a maintained
-feature needs them. Do not submit upstream source clones, generated build
-trees, package archives, downloaded signatures, local PGP key caches, or
-host-specific logs and profiles.
+Follow the [Genarch contribution guide][genarch-contributing] and
+[code of conduct][genarch-conduct] for the shared contribution, issue,
+pull request, and commit rules. This guide covers recipe-specific work and
+validation.
 
-Explain non-obvious decisions in the recipe. **A comment explains the code, the
-kernel option, or the trim decision; it does not inventory the machine it was
-written on.** Kernel versions, package versions installed on the author's
-machine, CPU thread counts, bootloader command lines and incident narratives
-belong in the maintainer's private warehouse, where `AGENTS.md` rule 17 keeps
-that boundary.
-`linux-cachyos` is the worked example (2026-09-19).
+The recipes target clean Arch installations on AMD laptops with AMD CPUs and
+amdgpu or radeon graphics. You may trim Intel- or NVIDIA-only firmware, drivers,
+and code paths. Name the platform affected by a trim and keep any paths a
+supported feature needs.
 
-Push topic branches to your fork (usually `origin`). Open pull requests
-against `main` in [Genarch-project/gsa-recipe](https://github.com/Genarch-project/gsa-recipe)
-(usually `upstream`).
+Use recipe comments to explain non-obvious code, kernel options, and packaging
+decisions. Submit the inputs needed to reproduce the build. Keep downloaded
+sources, signatures, key caches, build output, logs, and local profiles out of
+the change.
+
+For recipe changes, open the pull request against `Genarch-project/gsa-recipe:main`.
+In the validation section, name the affected recipe IDs and split outputs,
+the phase you verified, and any catalog work the change requires. Link a
+companion engine pull request when the change spans both repositories.
+
+[genarch-contributing]: https://github.com/Genarch-project/.github/blob/main/CONTRIBUTING.md
+[genarch-conduct]: https://github.com/Genarch-project/.github/blob/main/CODE_OF_CONDUCT.md
+
+## Contents
+
+- [Recipe changes](#recipe-changes) (line 39)
+  - [Source verification and signing keys](#source-verification-and-signing-keys) (line 67)
+  - [Provides discipline](#provides-discipline) (line 87)
+- [Optimization and trimming standard](#optimization-and-trimming-standard) (line 105)
+- [Validation](#validation) (line 136)
+- [Topology and ABI coupling](#topology-and-abi-coupling) (line 179)
+- [Adding recipe-local topology](#adding-recipe-local-topology) (line 189)
+- [Staging a recipe catalog](#staging-a-recipe-catalog) (line 210)
+  - [Before committing](#before-committing) (line 223)
+  - [Publishing and verifying](#publishing-and-verifying) (line 255)
 
 ## Recipe changes
 
@@ -30,19 +44,12 @@ against `main` in [Genarch-project/gsa-recipe](https://github.com/Genarch-projec
    shadowing when adding recipe or output names.
 2. Keep upstream attribution, package-local license files, checksums, and
    source URLs intact.
-3. Put necessary local patches, hooks, install files, and desktop assets next
-   to the recipe. Explain non-obvious compatibility patches in the recipe.
-   **A new local asset must survive two ignore layers.** Some recipes
-   default-deny with a bare `*` (or `/*`) plus `!` negations, so a file added
-   without a matching negation is silently dropped from the commit while still
-   building locally — a clean checkout then fails with "was not found in the
-   build directory" (2026-09-16). The ROOT `.gitignore` is the second layer:
-   it denies every new subdirectory under a recipe and negates only
-   `LICENSES/`, so a recipe that gains a directory of its own needs the
-   matching root negation too. Add the negations in the same change and
-   confirm with `git check-ignore -v <asset>` (no output = visible). Never let
-   a recipe `.gitignore` match itself: an ignore file that hides itself cannot
-   be committed, so on a clean checkout the rule is simply absent.
+3. Put patches, hooks, install files, and desktop assets next to the recipe.
+   Explain why compatibility patches are needed. Check both the recipe and root
+   `.gitignore` when adding assets. Add exceptions for new paths as needed,
+   including new subdirectories, and use `git check-ignore -v <asset>` to
+   identify any ignore rule that still applies. Check that the recipe's
+   `.gitignore` itself can be staged.
 4. Add the recipe under `packages/<id>/` and declare its ID, groups and update
    mode in `gsa.toml`.
 5. Declare dependencies in the PKGBUILD. Put any additional GSA requirements,
@@ -59,39 +66,23 @@ against `main` in [Genarch-project/gsa-recipe](https://github.com/Genarch-projec
 
 ### Source verification and signing keys
 
-1. Never disable verification with `--skippgpcheck` or remove `#signed` from a
-   source to work around a failure. Scope (owner ruling 2026-10-06): a
-   *floating* VCS source (`git+URL` with no ref) whose upstream signs only
-   tags carries no `?signed` to drop — such recipes use the plain family
-   form (AGENTS.md rule 31); `#signed`/`?signed` remains mandatory on every
-   pinned release artifact and `#tag=` source.
-2. A tag can be signed by a signing **subkey**, while the upstream
-   `validpgpkeys` array lists only the **primary** fingerprint. Compare
-   `git verify-tag <tag>` (or `gpg --verify`) against the maintainer's
-   published key:
-
-   ```sh
-   git verify-tag v42            # reports the key that made the signature
-   gpg --list-keys --with-subkey-fingerprint <primary-fingerprint>
-   ```
-
-3. Confirm the reported fingerprint belongs to a UID and subkey published by
-   the maintainer (for example `https://github.com/<maintainer>.gpg`), then add
-   that fingerprint to `validpgpkeys` with a comment naming the role. Import
-   the verified key locally so the build can check the signature.
-4. If a fingerprint cannot be confirmed against a published key, stop and
-   report the mismatch instead of trusting it.
-
-### The `?signed` rule (2026-10-28)
-
-`?signed` is mandatory on every `#tag=` source whose upstream signs its tags
-with a GPG signature verifiable against the recipe's `validpgpkeys` (the pin
-names the actual signer, primary or signing subkey). Documented exceptions:
-unsigned-tag, lightweight-tag, and SSH-signed upstreams (fetch attestation =
-TLS). A signed tag whose signer is not yet pinned needs the pin fixed first
-(CONTRIBUTING #2–4 publisher-material confirmation) — adding `?signed`
-alone fails fetch (SIGNATURE NOT FOUND / FAILED invalid public key /
-unknown public key).
+- Keep source verification enabled. Preserve signature markers and resolve
+  verification failures before proceeding. Keep `--skippgpcheck` out of the
+  verification workflow.
+- Use signature verification for signed release artifacts and GPG-signed
+  tags. For a signed Git tag pinned with `#tag=`, add `?signed` and pin the actual
+  signer in `validpgpkeys`. Preserve `?signed` on pinned `#commit=` sources
+  that support signature verification. Unsigned tags, lightweight tags, and SSH-signed
+  tags use TLS for fetch verification.
+- Use a plain Git URL for a floating source when upstream signs only tags.
+- To verify a signing key, identify the signer with `git verify-tag <tag>` or
+  `gpg --verify`, as appropriate. Use
+  `gpg --list-keys --with-subkey-fingerprint <primary-fingerprint>` to match
+  a signing subkey to its primary key. Confirm the signer against key material
+  published by upstream before adding the actual signer's fingerprint to
+  `validpgpkeys`. Comment on the key's role and import the verified key
+  locally so the build can check the signature.
+- If you cannot confirm the fingerprint, stop and report the mismatch.
 
 ### Provides discipline
 
@@ -113,76 +104,39 @@ tar -xOf <archive>.pkg.tar.zst .PKGINFO | grep provides
 
 ## Optimization and trimming standard
 
-The **engine owns the optimization policy**, not the host's `makepkg.conf` and
-not the recipe. Every lane is handed a generated `makepkg --config` composite
-whose compiler line lives in `/etc/gsa/<family>-makepkg.conf` (the build
-user's `~/.config/gsa/` clone overrides it); `makepkg.conf` is never sourced
-(engine contract §B.11, `docs/design/portability.md`).
+GSA supplies compiler and linker defaults through its generated makepkg
+configuration. See the [optimization playbook](AGENTS.md#4--optimization)
+for package-specific exceptions.
 
-Rules that follow from that:
-
-- **Never append a baseline flag** — no `-O3`, `-march`, `-mtune`, `-pipe`,
-  `-fno-plt`, `-fipa-pta`, `-fprefetch-loop-arrays`, `-fira-hoist-pressure`,
-  `-fstack-reuse`, `-fuse-ld=mold`, LTO/RELRO flags. The bodies ship the whole
-  set, and a second spelling is a drift waiting to happen. (133 recipes carried
-  these appends; they were stripped 2026-11-10.)
-- **Append only a package-specific delta**, with the reason in a comment —
-  `fftw`'s `-ffast-math` (its code paths assume it), `libjxl`'s `-DNDEBUG`,
-  `subversion`'s `-fno-tree-vectorize` (the GCC-snapshot miscompile wall),
-  `krb5-git`'s `-fno-strict-aliasing`. "It might be faster" is not a reason.
-- **Removing a shipped flag is a substitution**, never a re-assignment:
-  `CFLAGS=${CFLAGS/-fno-math-errno/}` (the idiom `xorg-server` already uses to
-  drop `-fno-plt` and `-Wl,-z,now`). `CFLAGS="-O2"` discards the rest of the
-  line and is refused in review.
-- **Name the compiler when the delta is compiler-specific.** `-fipa-pta`
-  breaks a clang lane; the GCC-only spelling belongs in a recipe that resolves
-  to gcc (a `toolchain=gcc`/`toolchain=clang` topology tag, or a PKGBUILD
-  driver marker such as `CC=clang`). The engine REFUSES an ambiguous family
-  (`toolchain-ambiguous`) rather than guessing.
-- **No native target.** `-march`/`-mtune`/`-C target-cpu` are the engine's;
-  `GSA_TARGET_CPU` stays the recipe-selection input the Rust snapshot recipe
-  reads, and an explicit target in a recipe must be intentional and documented.
-
-Documented per-package exceptions live in `AGENTS.md` §4 (the optimization
-playbook) — the current list: `zen-browser-pgo`'s `--enable-optimize=-O3` (the
-PGO-trained Mozilla build) and `gcc-snapshot`'s `STAGE*_CFLAGS=-O2` (a
-bootstrap must stay unoptimized).
-
-Trim packaging to the maintained target:
-
-- remove dead documentation, man pages, examples, tests, split packages,
-  `depends`, `makedepends`, `_pick` paths, install paths, and check paths
-  together;
-- keep PGO-training test suites, kmod compressors, the GTK4 Vulkan renderer,
-  Rust `profiler=true`, the `clang-opencl-headers` split, and CUPS/printing
-  support when they are part of the maintained feature set;
-- keep mold, LTO, and PGO phases aligned with the package's documented
-  exception (the Meson reconfigure rules and the verification procedure are in
-  `docs/design/build-guide.md`; the failure mechanisms are in `AGENTS.md` §5); a
-  recipe that trains with `-fprofile-generate` must call the shared payload
-  gate (`lib/pgo.sh`) as the last statement of its package function(s) —
-  never copy its implementation; a new PGO family earns a fixture and extends
-  the module when its leak shapes are new (the 2026-09-28 C-autotools and Go
-  flavors needed no module change) — and the engine's fail-closed payload
-  check at the install seam does not make the call optional; a profile is
-  only representative of the workload that produced it, so a
-  compositor-dependent hot path ships as a `-pgo-<workload>` variant
-  (`noctalia-pgo-{umbriel,niri,hyprland}-git`, `wlroots0.20-pgo-umbriel`)
-  with versioned `provides` and a `conflicts` entry against the base
-  recipe, which itself stays plain LTO; and
-- never use invalid `options` such as `!check` or `autodeps` to paper over a
-  recipe problem.
-
-After a trim, verify that disabled features have no remaining packaging
-paths, removed tools are absent from `makedepends`, and the resulting
-`.SRCINFO` matches the recipe. Do not remove a test or feature merely because
-it is not installed at runtime if it trains PGO or protects a maintained
-capability.
+- Leave baseline optimization, CPU targeting, linker, LTO, and hardening flags
+  to GSA. Add flags only for a specific package requirement and explain why.
+- To remove a shipped flag, use a targeted substitution such as
+  `CFLAGS=${CFLAGS/-fno-math-errno/}` to preserve the other flags.
+- Declare the compiler family for compiler-specific flags. Use the
+  `toolchain=gcc` or `toolchain=clang` topology tag or an explicit compiler
+  in the PKGBUILD. GSA refuses ambiguous toolchain selections.
+- Document any explicit CPU target the recipe requires. Use
+  `GSA_TARGET_CPU` where the recipe supports it as a selection input.
+- When trimming a feature, remove its packaging paths, split outputs,
+  dependencies, and checks together. Keep tests that support maintained
+  features or train PGO. Preserve maintained capabilities such as kernel module
+  compression, GTK4 Vulkan rendering, Rust profiling, OpenCL headers, and
+  printing. Verify the remaining paths and regenerate `.SRCINFO`.
+- Follow the [build guide](https://github.com/Genarch-project/gsa-pm/blob/main/docs/design/build-guide.md) for mold, LTO, and PGO
+  configuration. When a recipe trains with `-fprofile-generate`, call the
+  shared payload check in `lib/pgo.sh` as the last statement of each affected
+  package function. Add a fixture for a new PGO family and extend the shared
+  check when it encounters a new payload pattern.
+- Package workload-specific PGO as a `-pgo-<workload>` variant with a versioned
+  provide and a conflict against the base recipe. Keep the base recipe on
+  plain LTO.
+- Resolve recipe failures directly. Avoid using `!check` or `autodeps` to hide
+  a failure.
 
 ## Validation
 
 **Run the related tests before every commit.** Fix failures and rerun after
-the last edit. Record the commands and results in the handoff. A skipped,
+the last edit. Record the commands and results in the pull request. A skipped,
 unavailable or failing required check blocks the commit.
 
 1. For a recipe change, verify the affected phase in a disposable copy.
@@ -218,20 +172,9 @@ The fixture runner discovers shell fixtures automatically. Keep each fixture
 isolated under `$TMPDIR` and safe to run in parallel. Engine changes belong
 in `Genarch-project/gsa-pm`.
 
-Install behaviour has a dedicated entry point: the hidden
-`gsa --install-decide <checked|force> <archive…>` seam prints the install
-decision rows (`install`/`skip`/`refuse`/`noop`/`parked`) and exits 0 for an
-executable plan, 1 for a refusal, 2 for bad usage — fixtures assert those rows
-and statuses, never rendered output.
-
-`gsa -Ma` also reports installed files under a PGO recipe that still carry a
-baked `.gcda` path, and names PGO recipes that are not installed at all, so it
-is the quickest way to spot a stale install that predates a recipe fix.
-
-Do not use a full real rebuild as a syntax check. For changes to scheduling,
-installation, cleanup, source sharing, or signals, add or run a focused
-fixture with fake build/install commands and verify exit status, logs, and
-child-process cleanup.
+Use a syntax check or focused fixture for the behavior under review. When a
+change affects build or install orchestration, use fake build or install
+commands and check the relevant exit status and child-process cleanup.
 
 ## Topology and ABI coupling
 
@@ -240,9 +183,8 @@ Rust, Qt private-API modules, ROCm, and the system replacement packages are
 not ordinary independent leaf updates. Batch membership is declared in the
 `tags` field of the recipe's `gsa.toml`
 (`abi=must` / `abi=should`); the batch itself is derived from the edge graph.
-Record the reason for a new edge in the maintainer's private warehouse and
-update the maintainer rules in `AGENTS.md` when the operational contract
-changes.
+Explain new edges in the pull request. Update the documented recipe rules
+when you change the operational contract.
 
 ## Adding recipe-local topology
 
@@ -349,9 +291,8 @@ committing. Keep staged bundles outside the checkout for publication.
    ```
 
 4. From outside any checkout, verify each changed target against the
-   organization catalog. Some GSA versions still default to the personal
-   fork. Use a temporary configuration to select the organization endpoint
-   and compare the cached manifest with the live response.
+   organization catalog. Use a temporary configuration to select the organization
+   endpoint and compare the cached manifest with the live response.
 
    ```sh
    printf 'recipe_manifest_url = %s\n' "$endpoint" > "$stage/verify.conf"

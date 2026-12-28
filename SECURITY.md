@@ -8,24 +8,15 @@ unfamiliar — even metadata discovery can evaluate top-level recipe code.
 
 ## Trust boundaries
 
-- Privilege is pacman-shaped: reads (`-Q*`, listings, `--dry-run`, `-Ma`) run
-  as any user; mutations (`-S`, `-B`, `-U`, and the mutating `-M` verbs)
-  require root: `sudo gsa …`. Under root the engine and pacman run as root
-  while the makepkg family and recipe code are dropped to the build user
-  (`SUDO_UID`/`SUDO_GID`) via `setpriv` — makepkg never runs as root.
-  `gsa -Mm` is the one inverse: build-user-only, refused as root.
-- Nothing prompts. The engine escalates with `sudo -n` only and refuses to
-  start an install run that cannot succeed non-interactively;
-  confirmation-gated verbs (`-Mm`, `-Mccc`) print their target rows and stop
-  unless `--noconfirm` is given.
-- The engine never weakens source verification: `--skippgpcheck`,
-  `--skipchecksums` and `--skipinteg` are rejected everywhere in `gsa`.
-  Checksums and `#signed`/`validpgpkeys` stay in recipes; verify signing keys
-  against the maintainer's published key (`CONTRIBUTING.md`).
-- Install runs execute `pacman -U`: inspect the plan first (`gsa --dry-run`,
-  `gsa -Sl …`) and keep the system package database backed up. The engine
-  serializes its own transactions but never deletes `/var/lib/pacman/db.lck`;
-  investigate the owning process or a stale lock manually.
+Read the [engine security model](https://github.com/Genarch-project/gsa-pm/blob/main/SECURITY.md)
+for GSA privilege, install transactions, and engine source-verification
+policy. Review the staged install plan before allowing it to modify the
+system.
+
+Preserve source checksums and the signed-source requirements in
+[the recipe contribution guide](CONTRIBUTING.md#source-verification-and-signing-keys).
+Verify signer fingerprints against keys published by the upstream maintainer
+before trusting them.
 
 ## Never commit
 
@@ -39,6 +30,8 @@ immediately if it was exposed.
 
 ## Reporting
 
-Report a suspected secret, malicious recipe change, unsafe install behavior,
-or source-integrity issue privately to the project maintainers rather than
-opening a public issue with the sensitive material.
+Use the private channel in the [Genarch security policy](https://github.com/Genarch-project/.github/blob/main/SECURITY.md)
+to report a suspected secret, malicious recipe change, unsafe install behavior,
+or source-integrity issue. Include the affected package, recipe revision or
+catalog digest, and relevant verification output with private paths and
+credentials removed.
