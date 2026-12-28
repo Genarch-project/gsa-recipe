@@ -1,0 +1,21 @@
+pkgbase = gdbm-git
+	pkgdesc = GNU database library (git build)
+	pkgver = 1.26.r1.gfb46d98
+	pkgrel = 1
+	url = https://www.gnu.org.ua/software/gdbm/gdbm.html
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = git
+	makedepends = readline
+	makedepends = rsync
+	depends = glibc
+	depends = sh
+	provides = gdbm=1.26.r1.gfb46d98
+	provides = libgdbm.so
+	provides = libgdbm_compat.so
+	conflicts = gdbm
+	options = staticlibs
+	source = git+https://git.gnu.org.ua/gdbm.git#commit=fb46d987d613e4d56981d30f2b9f34288ef42858
+	b2sums = SKIP
+
+pkgname = gdbm-git

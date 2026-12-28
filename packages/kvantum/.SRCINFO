@@ -1,0 +1,25 @@
+pkgbase = kvantum
+	pkgdesc = SVG-based theme engine for Qt6 (including config tool and extra themes)
+	pkgver = 1.1.9
+	pkgrel = 1.1
+	url = https://github.com/tsujan/Kvantum
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = cmake
+	makedepends = git
+	makedepends = qt6-svg
+	makedepends = qt6-tools
+	depends = glibc
+	depends = libgcc
+	depends = libstdc++
+	depends = libx11
+	depends = kwindowsystem
+	depends = qt6-base
+	depends = qt6-svg
+	optdepends = kvantum-qt5: Qt5 style
+	provides = libkvantum.so
+	source = git+https://github.com/tsujan/Kvantum#tag=V1.1.9?signed
+	validpgpkeys = 19DFDF3A579BD509DBB572D8BE793007AD22DF7E
+	sha256sums = cf302658285cc053689c13baaea46778b5abae0b505ed00874e1dadef5a0dd9b
+
+pkgname = kvantum

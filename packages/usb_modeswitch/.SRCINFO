@@ -1,0 +1,21 @@
+pkgbase = usb_modeswitch
+	pkgdesc = Activating switchable USB devices on Linux.
+	pkgver = 2.6.3.20261111
+	pkgrel = 1.1
+	url = http://www.draisberghof.de/usb_modeswitch/
+	arch = x86_64
+	license = GPL
+	makedepends = gcc
+	makedepends = make
+	makedepends = systemd
+	depends = libusb
+	depends = tcl
+	backup = etc/usb_modeswitch.conf
+	source = http://www.draisberghof.de/usb_modeswitch/usb-modeswitch-2.6.3.tar.bz2
+	source = http://www.draisberghof.de/usb_modeswitch/usb-modeswitch-data-20261111.tar.bz2
+	source = usb-modeswitch-2.6.3-device_reference.txt::http://www.draisberghof.de/usb_modeswitch/device_reference.txt
+	sha256sums = cddb987af80eca5bc9c364dc0ccd0e2b788de4d28626d017277a48c06b0453b6
+	sha256sums = 221507574da7d11debdba94e40cf164b59fb8b19be1a3ecbec76e348b7a4fa73
+	sha256sums = 846b45a82a31c9755ab86d9c051e706aff445e1e793575b7ae195a4edeb4d594
+
+pkgname = usb_modeswitch

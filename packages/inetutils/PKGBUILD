@@ -1,0 +1,119 @@
+# Maintainer: Levente Polyak <anthraxx[at]archlinux[dot]org>
+# Contributor: Eric Bélanger <eric@archlinux.org>
+
+pkgname=inetutils
+pkgver=2.8
+pkgrel=1.1
+pkgdesc="A collection of common network programs"
+url="https://www.gnu.org/software/inetutils/"
+arch=(x86_64)
+license=(GPL-3.0-or-later)
+depends=(
+  glibc
+  libcap
+  libcrypt.so
+  libncursesw.so
+  libpam.so
+  libreadline.so
+  libxcrypt
+  ncurses
+  pam
+  readline
+)
+makedepends=(
+  git
+  help2man
+  python
+)
+options=('!emptydirs')
+source=(
+  "git+https://git.savannah.gnu.org/git/inetutils.git?signed#tag=v${pkgver}"
+  "git+https://git.savannah.gnu.org/git/gnulib.git"
+  inetutils.sysusers
+)
+sha512sums=(
+            '348f7ed9528ac8d68de72d3b7efb93c5a31f924b80cdc1f0818ad4fdd7694e3e9d0bb759be02839a5eaa0f14b913f5aaab3032ed22a9f2cbab58ed085d12c780'
+            'SKIP'
+            '00a6ff36efe63612990181f7cb37ea7d43ee7f2b6bda6b1fc23ccb2f3b19da54aabad041c2412936561dcd997f9613bd8144a96f5e04f30135a36f9ac98d8056')
+# GNU Keyring: https://ftp.gnu.org/gnu/gnu-keyring.gpg
+validpgpkeys=(
+  '4FBD67621082C4C502448E3B180551BAD95A3C35' # Alfred M. Szmidt <ams@gnu.org>
+  '9AA9BDB11BB1B99A21285A330664A76954265E8C' # Simon Josefsson <simon@josefsson.org>
+  'B1D2BD1375BECB784CF4F8C4D73CF638C53C06BE' # simon@josefsson.org
+)
+
+prepare() {
+  cd ${pkgname}
+
+  # The inetutils does not have a submodule, that is added on the fly.
+  # Giving the path like this should work anyway...
+  GNULIB_REFDIR="${srcdir}/gnulib"
+  export GNULIB_REFDIR
+
+  sh bootstrap
+  autoreconf -fiv
+}
+
+build() {
+  cd ${pkgname}
+  ./configure \
+    --prefix=/usr \
+    --libexec=/usr/bin \
+    --localstatedir=/var \
+    --sysconfdir=/etc \
+    --without-wrap \
+    --with-pam \
+    --disable-ftp \
+    --disable-ftpd \
+    --disable-telnet \
+    --disable-telnetd \
+    --disable-talk \
+    --disable-talkd \
+    --disable-rlogin \
+    --disable-rlogind \
+    --disable-rsh \
+    --disable-rshd \
+    --disable-rcp \
+    --enable-hostname \
+    --enable-dnsdomainname \
+    --disable-rexec \
+    --disable-rexecd \
+    --disable-tftp \
+    --disable-tftpd \
+    --disable-ping \
+    --disable-ping6 \
+    --disable-logger \
+    --disable-syslogd \
+    --disable-inetd \
+    --disable-whois \
+    --disable-uucpd \
+    --disable-ifconfig \
+    --disable-traceroute
+
+  # fix tgetent from curses...
+  sed -i '/HAVE_CURSES_TGETENT/c #define HAVE_CURSES_TGETENT 1' config.h
+  sed -i '/# include <curses.h>/a # include <term.h>' telnet/telnet.c telnetd/utility.c
+
+  make -j"${GSA_BUILD_JOBS:-$(getconf _NPROCESSORS_ONLN)}"
+}
+
+check() {
+  cd ${pkgname}
+  make check
+}
+
+package() {
+  cd ${pkgname}
+  make DESTDIR="${pkgdir}" install
+
+  install -vDm 644 ../$pkgname.sysusers "$pkgdir/usr/lib/sysusers.d/$pkgname.conf"
+
+  # trim: man/locales/info — lean consumer-rebuild recipe
+  rm -rf "$pkgdir/usr/share/man" "$pkgdir/usr/share/locale" "$pkgdir/usr/share/info"
+
+  # license: ship upstream licence text (GPL-3.0-or-later)
+  local _l
+  for _l in COPYING COPYING.GPL COPYING.GPLv3; do
+    if [[ -f $_l ]]; then install -Dm644 "$_l" -t "$pkgdir/usr/share/licenses/$pkgname/"; fi
+  done
+}

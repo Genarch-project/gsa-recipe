@@ -1,0 +1,24 @@
+pkgbase = mtools
+	pkgdesc = A collection of utilities to access MS-DOS disks
+	pkgver = 4.0.50
+	pkgrel = 1.1
+	epoch = 1
+	url = https://www.gnu.org/software/mtools/
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = libx11
+	makedepends = texinfo
+	depends = bash
+	depends = glibc
+	depends = libx11
+	optdepends = libxau: required by floppyd
+	backup = etc/mtools.conf
+	source = https://ftp.gnu.org/gnu/mtools/mtools-4.0.50.tar.bz2
+	source = https://ftp.gnu.org/gnu/mtools/mtools-4.0.50.tar.bz2.sig
+	validpgpkeys = 51A23D9D7C4DF41AA48FA893E99CF5537790B839
+	sha512sums = 4c895b4d9d84d885c1dbcaf394712ed063298347f60fb5abe0fe518918eae5ca17397850c3b600dcc6df130c19fe3e83a16aa57d49dadf1e5c33f51429837d8d
+	sha512sums = SKIP
+	b2sums = 63f510b7fdf05e1871d776b8c0e7c47034a8e1e5d655e47cf95c373a1262ce361abffa8a5bc4005fded6cbb50a92ddf0b7de1f13d5645e093a683be9507f347d
+	b2sums = SKIP
+
+pkgname = mtools

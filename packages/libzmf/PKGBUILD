@@ -1,0 +1,38 @@
+# Maintainer: AndyRTR <andyrtr@archlinux.org>
+
+pkgname=libzmf
+pkgver=0.0.3
+pkgrel=2
+pkgdesc="a library for import of Zoner drawing and bitmap files"
+arch=('x86_64')
+url="https://wiki.documentfoundation.org/DLP/Libraries/libzmf"
+license=('MPL-2.0')
+source=(https://dev-www.libreoffice.org/src/${pkgname}/${pkgname}-${pkgver}.tar.xz)
+depends=('librevenge' 'libpng'
+         'zlib' 'icu' 'glibc' 'libstdc++' 'libgcc')
+# trim: cppunit/librevenge-stream feed the unit tests, doxygen feeds the API
+# docs — both trimmed below, so neither is pulled back in as a makedep.
+makedepends=('boost')
+provides=('libzmf-0.0.so')
+sha256sums=('bc1c07fc8187676717e5921134e266c8871165f42b0bb2c6c6e9e605a2f56d09')
+
+prepare() {
+  cd ${pkgname}-${pkgver}
+  autoreconf -fiv
+}
+
+build() {
+  cd ${pkgname}-${pkgver}
+  # trim: unit tests (cppunit) and doxygen API docs — see makedepends note
+  ./configure --prefix=/usr --disable-werror --disable-tests --without-docs
+  sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+  make
+}
+
+package() {
+  cd ${pkgname}-${pkgver}
+  make DESTDIR="${pkgdir}" install
+  # trim: any doxygen HTML left under /usr/share/doc (docs)
+  rm -rf "${pkgdir}"/usr/share/doc
+  install -Dm644 COPYING "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
+}

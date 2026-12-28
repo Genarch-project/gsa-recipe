@@ -1,0 +1,98 @@
+# Maintainer: ZhangDM-520 <jixianqiang1540@gmail.com>
+# The daemon owns its exec-event BPF program. The separate collector
+# supplies optional per-task statistics for dynamic nice bias.
+# Both workspaces link distro libbpf to avoid mixing a vendored GCC LTO
+# archive with the Rust linker.
+
+pkgbase=aranicy
+pkgname=(aranicy
+         aranicy-collector)
+pkgver=1.0.0.r2.g65a911c
+pkgrel=1
+pkgdesc="Auto-nice daemon in Rust (ananicy-compatible rules, learned nice bias)"
+arch=('x86_64')
+url="https://github.com/Genarch-project/aranicy"
+license=('GPL-2.0-or-later')
+# rust: rustc + cargo; clang/llvm: the BPF object; libbpf/pkgconf: distro libbpf
+makedepends=('git' 'cargo>=1.91' 'clang' 'llvm' 'libbpf' 'pkgconf')
+# The old URL may still occupy the aranicy entry in shared SRCDEST.
+source=("aranicy-genarch::git+$url")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/aranicy-genarch"
+    local desc
+    if desc=$(git describe --long --tags --abbrev=7 2>/dev/null); then
+        printf '%s\n' "$desc" | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+    else
+        printf 'r%s.%s\n' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+    fi
+}
+
+prepare() {
+    cd "$srcdir/aranicy-genarch"
+
+    # Upstream lock refresh path: cargo fetch --locked pins the committed
+    # Cargo.lock; --frozen on the build below then refuses any drift. The
+    # collector is its own workspace with its own lockfile.
+    local -a _fetch=(--locked --target "$(rustc -vV | sed -n 's|host: ||p')")
+    cargo fetch "${_fetch[@]}"
+    ( cd collector && cargo fetch "${_fetch[@]}" )
+}
+
+build() {
+    cd "$srcdir/aranicy-genarch"
+
+    # optimize standards: LTO for the Rust build (target-cpu comes from
+    # the engine's RUSTFLAGS)
+    export CARGO_PROFILE_RELEASE_LTO=true
+    export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+
+    local _rustflags="${RUSTFLAGS:-}"
+    # Keep Rust-side $srcdir references out of the shipped binaries.
+    _rustflags+=" --remap-path-prefix=${srcdir}=/"
+
+    RUSTFLAGS="${_rustflags}" cargo build --frozen --release \
+        -j "${GSA_BUILD_JOBS:-$(nproc)}"
+    ( cd collector && RUSTFLAGS="${_rustflags}" cargo build --frozen --release \
+        -j "${GSA_BUILD_JOBS:-$(nproc)}" )
+}
+
+package_aranicy() {
+    cd "$srcdir/aranicy-genarch"
+
+    depends=('glibc' 'gcc-libs' 'libbpf')
+    optdepends=("aranicy-collector=$pkgver: dynamic nice bias learning")
+    conflicts=('ananicy-cpp')
+    backup=('etc/aranicy/config.toml'
+            'etc/aranicy/cgroups.toml'
+            'etc/aranicy/types.toml'
+            'etc/aranicy/rules.d/10-local.toml')
+
+    install -Dm755 target/release/aranicy "$pkgdir/usr/bin/aranicy"
+    install -Dm644 contrib/ananicy.service \
+        "$pkgdir/usr/lib/systemd/system/aranicy.service"
+    install -Dm644 -t "$pkgdir/etc/aranicy" \
+        config/{config,cgroups,types}.toml
+    cp -r config/rules.d "$pkgdir/etc/aranicy/"
+    install -Dm644 -t "$pkgdir/usr/share/doc/$pkgname/docs" docs/*.md
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
+
+package_aranicy-collector() {
+    cd "$srcdir/aranicy-genarch"
+
+    depends=('glibc' 'gcc-libs' 'libbpf')
+    license=('GPL-2.0-only')
+    conflicts=('aranicy<0.3.0')
+
+    install -Dm755 collector/target/release/aranicy-collectord \
+        "$pkgdir/usr/bin/aranicy-collectord"
+    install -Dm644 contrib/aranicy-collector.service \
+        "$pkgdir/usr/lib/systemd/system/aranicy-collector.service"
+    install -Dm644 collector/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 collector/README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
+
+# vim:set sw=2 sts=2 et:

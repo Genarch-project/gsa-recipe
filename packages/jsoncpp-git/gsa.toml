@@ -1,0 +1,7 @@
+id = "jsoncpp-git"
+groups = ["git", "core"]
+update_mode = "stable"
+external = ["libgcc", "libstdc++"]
+
+[stock]
+jsoncpp-git = "jsoncpp"

@@ -1,0 +1,21 @@
+pkgbase = seatd-git
+	pkgdesc = Seat management daemon and library
+	pkgver = r368.92b1617c50
+	pkgrel = 1
+	url = https://git.sr.ht/~kennylevinsen/seatd
+	arch = x86_64
+	license = MIT
+	makedepends = meson
+	makedepends = ninja
+	makedepends = scdoc
+	makedepends = git
+	depends = systemd
+	provides = seatd=r368.92b1617c50
+	provides = libseat=r368.92b1617c50
+	provides = libseat.so
+	conflicts = seatd
+	conflicts = libseat
+	source = git+https://git.sr.ht/~kennylevinsen/seatd
+	sha256sums = SKIP
+
+pkgname = seatd-git

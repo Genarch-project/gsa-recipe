@@ -1,0 +1,115 @@
+# Genarch recipes
+
+A curated Arch Linux package set, plus the declarative topology that orders it.
+The engine that builds the set — `gsa` — lives in its own repository,
+[Genarch-project/gsa-pm](https://github.com/Genarch-project/gsa-pm);
+this repository is the data that engine consumes.
+
+The set exists to rebuild a large, dependency-coupled desktop and toolchain
+stack from `PKGBUILD` recipes with one command: the engine resolves the build
+order from each recipe’s dependencies, builds and installs each package before its
+consumers compile, and keeps the whole run accountable — plan, outcome, and
+continuation — as one run record. Everything is tuned to the machine that
+builds it, so the result is a local, self-optimizing system rather than a
+binary distribution.
+
+The project targets **AMD laptops** (amdgpu/radeon) on Arch x86_64. Recipes may
+trim Intel- and NVIDIA-only firmware and code paths; ISA settings are derived
+from the build environment, never pinned. Built packages are not
+redistributable binaries — they are tuned to the building machine.
+
+## What is here
+
+- **Recipes** — `packages/<package-id>/`: one `PKGBUILD` per recipe
+  with its committed `.SRCINFO`, local patches and assets, and upstream license
+  material. Each recipe declares its groups and GSA policy in `gsa.toml`.
+  Retired recipes live under `archive/deprecated/`.
+- **Topology** — GSA resolves local build-order edges from the recipe metadata
+  and publishes the result through the recipe catalog. `config/build-defaults.conf` holds
+  lanes/jobs/intensity and the memory budgets; `config/abi-exclusions.conf`
+  holds the reviewed ABI-exclusion rows. The engine validates the whole map on
+  every invocation.
+- **Shared recipe modules** — `lib/` (`pgo.sh` and the source-sharing helpers)
+  and the recipe test battery under `tests/`.
+- **Host diagnostics** — `tools/` (outside the battery: heavy and mutating).
+
+The engine (`crates/`, the `format: 2` run record, the `gsa` binary) is not
+here. `packages/gsa-pm` is the one recipe that builds it — a bootstrap
+recipe, so a broken engine is always recoverable with plain `makepkg`.
+
+## Quickstart
+
+The engine is a package like any other, so the first build is plain `makepkg`.
+On an Arch-based system:
+
+```sh
+git clone https://github.com/Genarch-project/gsa-recipe
+cd gsa-recipe
+sudo pacman -S --needed base-devel git rust
+GIT_CONFIG_COUNT=0 makepkg -f --dir packages/gsa-pm   # builds the engine
+sudo pacman -U packages/gsa-pm/gsa-pm-*.pkg.tar.zst
+```
+
+Outside a development workspace, GSA caches the published manifest and downloads
+recipes on demand. Use `project` or run inside this checkout to work locally.
+`sudo gsa -Sy` refreshes only pacman databases.
+
+Inspect before building anything:
+
+```sh
+gsa --help          # the authoritative command roster
+gsa -Sl @git        # the set, in build order
+gsa -S --dry-run @git
+```
+
+Then build. Selection is mandatory — a bare invocation never starts an
+unattended rebuild — and a selection can expand to managed consumers and required prerequisites:
+
+```sh
+sudo gsa -S @git         # build + install, consumers included
+sudo gsa -S glib2-git    # one package and its consumers
+gsa -B --leaf glib2-git  # just this one, archives only
+```
+
+`-S` installs each package before its consumers compile; `-B` builds to
+archives and installs nothing.
+
+## The mental model
+
+- **Recipe metadata.** GSA derives the build graph from `.SRCINFO` and
+  each recipe’s `gsa.toml`. Groups are declared in `gsa.toml`.
+- **Managed updates.** GSA expands rebuilds through managed consumers.
+  Updates use ownership receipts matched against pacman’s installed packages.
+  IgnorePkg entries alone do not establish ownership.
+- **One run, one record.** Plan, per-package outcomes and the continuation are
+  computed once and rendered as dashboard, prose, and machine output.
+- **Fail closed.** A failed package parks its consumer cone and the run says
+  exactly why; a refused install never touches pacman; an interrupted run
+  prints the same record a finished one does.
+- **The build runs as you.** The engine and pacman act as root; `makepkg` and
+  all build-side tools run as your user.
+
+## Read before building
+
+Every `PKGBUILD` is executable shell code with the privileges and network
+access `makepkg` has. Read the recipe and `SECURITY.md` before building or
+installing anything you have not reviewed.
+
+## Where to go next
+
+| Document | What it answers |
+| --- | --- |
+| `AGENTS.md` | The operating contract: mental model, rules, pitfalls, and how to work here |
+| `docs/package-policy.md` | What a recipe directory may hold versus what is fetched at build time |
+| `docs/source-sharing.md` | The shared-source mirror contract and what qualifies as a canonical mirror |
+| `CONTRIBUTING.md` | The recipe-change checklist and validation standard |
+| `SECURITY.md` | Trust model and safe-operation rules |
+| `CONTEXT.md` | The project's vocabulary |
+| The engine repository | `docs/design/gsa-contract.md` (authoritative interface), `docs/design/build-guide.md`, `docs/design/architecture.md`, `docs/design/portability.md` |
+
+## Licensing
+
+`LICENSE` covers the scheduler and project documentation only. Recipes carry
+upstream/AUR material under its own copyright, license, and source terms —
+preserve each package's attribution and license files when redistributing or
+modifying a recipe.

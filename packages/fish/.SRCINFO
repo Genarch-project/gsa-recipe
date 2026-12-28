@@ -1,0 +1,33 @@
+pkgbase = fish
+	pkgdesc = Smart and user friendly shell intended mostly for interactive use
+	pkgver = 4.10.0
+	pkgrel = 3
+	url = https://fishshell.com/
+	install = fish.install
+	arch = x86_64
+	license = GPL-2.0-only AND BSD-3-Clause AND ISC AND MIT AND PSF-2.0
+	checkdepends = expect
+	checkdepends = procps-ng
+	checkdepends = python-pexpect
+	makedepends = cmake
+	makedepends = git
+	makedepends = jq
+	makedepends = llvm
+	makedepends = pcre2
+	makedepends = rust
+	depends = glibc
+	depends = libgcc
+	depends = pcre2
+	optdepends = python: man page completion parser / web config tool
+	optdepends = pkgfile: command-not-found hook
+	optdepends = groff: --help for built-in commmands
+	optdepends = mandoc: --help for built-in commmands (alternative)
+	optdepends = xsel: X11 clipboard integration
+	optdepends = xclip: X11 clipboard integration (alternative)
+	optdepends = wl-clipboard: Wayland clipboard integration
+	backup = etc/fish/config.fish
+	source = fish::git+https://github.com/fish-shell/fish-shell#tag=4.10.0
+	sha512sums = 5b3630ff3b99b360853aa335cb3e74716a1e9a490fb24d8a3d66126449cd2b4aabc02d0150f67c4716aa9ea3439ff404b01b55d0da2fb298f8d8b49dcaa9caa2
+	b2sums = bd54d2d39cce27b91424c15f84bbad59088bf41dcbebcad6f940348191a64faf874bfd6ee00856cee67ed2cd1b5df43efe1fd18809539667a521a9e42a86c77d
+
+pkgname = fish

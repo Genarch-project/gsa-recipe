@@ -1,0 +1,47 @@
+pkgbase = harfbuzz-git
+	pkgdesc = OpenType text shaping engine (git build)
+	pkgver = 15.1.0.r138.gf6b7a4cb7
+	pkgrel = 1
+	url = https://github.com/harfbuzz/harfbuzz
+	arch = x86_64
+	license = MIT
+	makedepends = cairo
+	makedepends = chafa
+	makedepends = freetype2
+	makedepends = git
+	makedepends = glib2
+	makedepends = gobject-introspection
+	makedepends = graphite
+	makedepends = gtk-doc
+	makedepends = icu
+	makedepends = meson
+	makedepends = python
+	makedepends = ragel
+	depends = cairo
+	depends = chafa
+	depends = freetype2
+	depends = glib2
+	depends = graphite
+	depends = icu
+	provides = harfbuzz=15.1.0.r138.gf6b7a4cb7
+	provides = harfbuzz-cairo=15.1.0.r138.gf6b7a4cb7
+	provides = harfbuzz-icu=15.1.0.r138.gf6b7a4cb7
+	provides = harfbuzz-utils=15.1.0.r138.gf6b7a4cb7
+	provides = harfbuzz-docs=15.1.0.r138.gf6b7a4cb7
+	provides = libharfbuzz.so
+	provides = libharfbuzz-subset.so
+	provides = libharfbuzz-gobject.so
+	provides = libharfbuzz-cairo.so
+	provides = libharfbuzz-icu.so
+	provides = libharfbuzz-raster.so
+	provides = libharfbuzz-vector.so
+	provides = libharfbuzz-gpu.so
+	conflicts = harfbuzz
+	conflicts = harfbuzz-cairo
+	conflicts = harfbuzz-icu
+	conflicts = harfbuzz-utils
+	conflicts = harfbuzz-docs
+	source = git+https://github.com/harfbuzz/harfbuzz.git
+	b2sums = SKIP
+
+pkgname = harfbuzz-git

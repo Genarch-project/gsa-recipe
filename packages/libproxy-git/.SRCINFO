@@ -1,0 +1,25 @@
+pkgbase = libproxy-git
+	pkgdesc = A library that provides automatic proxy configuration management (git build)
+	pkgver = 0.5.0.r99.g0ac6285
+	pkgrel = 1
+	url = https://libproxy.github.io/libproxy/
+	arch = x86_64
+	license = LGPL-2.1-or-later
+	makedepends = git
+	makedepends = gobject-introspection
+	makedepends = gsettings-desktop-schemas
+	makedepends = meson
+	makedepends = vala
+	depends = curl
+	depends = duktape
+	depends = glib2
+	depends = glibc
+	depends = libgcc
+	provides = libproxy=0.5.0.r99.g0ac6285
+	provides = libproxy.so
+	conflicts = libproxy
+	conflicts = libproxy-webkit<0.5.0-1
+	source = git+https://github.com/libproxy/libproxy.git#commit=0ac628598eb742f697b692014ae204eca0f75512
+	sha256sums = SKIP
+
+pkgname = libproxy-git

@@ -1,0 +1,89 @@
+# Maintainer: shtrophic <aur at shtrophic dot net>
+# Contributor: Nebulosa <nebulosa2007-at-yandex-dot-ru>
+
+_pkgname=xwayland-satellite
+pkgname="$_pkgname-git"
+pkgver=0.8.3.r15.gb424e5e
+pkgrel=1
+pkgdesc="Xwayland outside your Wayland - git version"
+arch=(x86_64)
+url="https://github.com/Supreeeme/$_pkgname"
+license=(MPL-2.0)
+depends=(
+	gcc-libs
+	glibc
+	libxcb
+	xcb-util-cursor
+	xorg-xwayland
+)
+makedepends=(
+	git
+	clang
+	rust
+)
+provides=("$_pkgname=${pkgver}")
+conflicts=($_pkgname)
+source=(git+$url.git
+        0001-round-half-up.patch)
+b2sums=('SKIP'
+        'b9614572d97490466a4b7089d889a83f7b4a2e5ba727d58f25b1cdcfbfaf44633f818e4109fbdff7ba9311604b3fa9fa60037394320ae2e302f543bb3472a2ac')
+
+pkgver() {
+	cd $_pkgname
+	git describe --long --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+prepare() {
+	cd $_pkgname
+	export RUSTUP_TOOLCHAIN=stable
+	export CARGO_HOME="$srcdir"/.cargo
+
+	# Fix blurry X11 windows under fractional scaling: round the logical -> device
+	# conversion half-up instead of truncating, matching what compositors do with the
+	# on-screen rect. Local until https://github.com/Supreeeme/$_pkgname/issues/479 lands.
+	# Still needed at 63cdf17 (v0.8.3): upstream #448 rounds only the xdg_positioner
+	# size/anchor rect for popups, a different conversion, and #479 is still open.
+	# The patch is rebased onto 63cdf17 and absorbs upstream #496's move of the
+	# satellite-titlebar height reduction into the configure arm.
+	git apply -3 ../0001-round-half-up.patch
+
+	sed 's|/usr/local|/usr|' -i resources/$_pkgname.service
+	cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+	cd $_pkgname
+	export RUSTUP_TOOLCHAIN=stable
+	export CARGO_HOME="$srcdir"/.cargo
+	export CARGO_TARGET_DIR=target
+
+	# Disable sccache
+	unset RUSTC_WRAPPER
+
+	# Append to RUSTFLAGS, don't clobber the engine's native default
+	local _extra_rustflags="--remap-path-prefix=$srcdir=/"
+	if ! echo "${RUSTFLAGS:-}" | grep -q 'target-cpu'; then
+		_extra_rustflags+=" -C target-cpu=native"
+	fi
+	export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }$_extra_rustflags"
+
+	# Fat LTO + single codegen unit for best optimization
+	export CARGO_PROFILE_RELEASE_LTO=fat
+	export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+	export CARGO_PROFILE_RELEASE_STRIP=symbols
+
+	cargo build --frozen --release --features systemd
+}
+
+check() {
+	cd $_pkgname
+	export XDG_RUNTIME_DIR="$(mktemp -d)"
+	export RUSTUP_TOOLCHAIN=stable
+	# Integration tests are flaky (race conditions) — run unit tests only
+	cargo test --frozen --lib
+}
+
+package() {
+	install -Dm644 $_pkgname/resources/$_pkgname.service -t "$pkgdir"/usr/lib/systemd/user/
+	install -Dm755 $_pkgname/target/release/$_pkgname -t "$pkgdir"/usr/bin/
+}

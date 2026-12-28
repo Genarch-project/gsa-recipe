@@ -1,0 +1,18 @@
+pkgbase = libepubgen
+	pkgdesc = an EPUB generator for librevenge
+	pkgver = 0.1.2
+	pkgrel = 1.1
+	url = https://sourceforge.net/projects/libepubgen/
+	arch = x86_64
+	license = MPL-2.0
+	makedepends = boost
+	depends = librevenge
+	depends = glibc
+	depends = libstdc++
+	depends = libgcc
+	provides = libepubgen-0.1.so
+	source = https://sourceforge.net/projects/libepubgen/files/libepubgen-0.1.2/libepubgen-0.1.2.tar.xz
+	sha1sums = e491cb6b32ad39a1d388ec87cca099ebd5e19203
+	sha256sums = 196c4bf9380463a3b40eb82c7dbf8a8b6a954987b4abbefe55467c215996eb7e
+
+pkgname = libepubgen

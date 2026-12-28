@@ -1,0 +1,20 @@
+pkgbase = libzmf
+	pkgdesc = a library for import of Zoner drawing and bitmap files
+	pkgver = 0.0.3
+	pkgrel = 2
+	url = https://wiki.documentfoundation.org/DLP/Libraries/libzmf
+	arch = x86_64
+	license = MPL-2.0
+	makedepends = boost
+	depends = librevenge
+	depends = libpng
+	depends = zlib
+	depends = icu
+	depends = glibc
+	depends = libstdc++
+	depends = libgcc
+	provides = libzmf-0.0.so
+	source = https://dev-www.libreoffice.org/src/libzmf/libzmf-0.0.3.tar.xz
+	sha256sums = bc1c07fc8187676717e5921134e266c8871165f42b0bb2c6c6e9e605a2f56d09
+
+pkgname = libzmf
