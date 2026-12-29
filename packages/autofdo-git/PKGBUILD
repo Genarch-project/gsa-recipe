@@ -5,7 +5,7 @@
 _pkgname=autofdo
 pkgname=${_pkgname}-git
 pkgver=0.30.1.r20.gf95d1a1
-pkgrel=1
+pkgrel=2
 pkgdesc='Tool to generate LLVM Propeller profiles from perf.data'
 arch=('x86_64')
 url='https://github.com/google/autofdo'
@@ -70,6 +70,9 @@ prepare() {
     -e 's/disassembler->mri_\.get(),/*disassembler->mri_,/' \
     -e 's/disassembler->sti_\.get());/*disassembler->sti_);/' \
     "$repo/mini_disassembler.cc"
+  # LLVM removed FunctionSamples::getFuncName(); read the name from FunctionId.
+  sed -i 's/fs\.getFuncName()/fs.getFunction().stringRef()/' \
+    "$repo/llvm_profile_reader.cc"
   sed -i \
     -e '/prof_sym_list->setToCompress(absl::GetFlag(FLAGS_compress_symbol_list));/d' \
     "$repo/profile_creator.cc"

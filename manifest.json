@@ -1849,7 +1849,7 @@
             "0.30.1.r20.gf95d1a1"
           ],
           "pkgrel": [
-            "1"
+            "2"
           ],
           "url": [
             "https://github.com/google/autofdo"
@@ -1907,10 +1907,10 @@
       },
       "topology": {},
       "bundle": {
-        "url": "https://github.com/Genarch-project/gsa-recipe/releases/download/catalog-2026-12-28-2/9a895c9a2cb5a1f97b5d240c2e528b0aab760936e346d6d2741eed706b34cc81.tar.gz",
-        "sha256": "9a895c9a2cb5a1f97b5d240c2e528b0aab760936e346d6d2741eed706b34cc81"
+        "url": "https://github.com/Genarch-project/gsa-recipe/releases/download/catalog-2026-12-29-1/4efd55de2ea648c18041a3d5299bf7079f56281647985334c17a74ef2b8c1883.tar.gz",
+        "sha256": "4efd55de2ea648c18041a3d5299bf7079f56281647985334c17a74ef2b8c1883"
       },
-      "source_tree": "32bb42d01102805ea8c8a10ec95d6d2ac583551a"
+      "source_tree": "210d2f67c82516fce1783c1677f7f53f2ea6ffed"
     },
     {
       "id": "avahi",
