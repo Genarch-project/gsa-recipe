@@ -56736,8 +56736,8 @@
       "source_tree": "5b1a0381a85004beef0ddc4998b131b968581892"
     },
     {
-      "id": "umbriel-nightly-vulkan-git",
-      "path": "packages/umbriel-nightly-vulkan-git",
+      "id": "umbriel-spicy",
+      "path": "packages/umbriel-spicy",
       "groups": [
         "app"
       ],
@@ -56749,16 +56749,16 @@
       "srcinfo": {
         "base": {
           "pkgbase": [
-            "umbriel-nightly-vulkan-git"
+            "umbriel-spicy"
           ],
           "pkgdesc": [
-            "A Wayland compositor built on wlroots (nightly Vulkan renderer branch)"
+            "A Wayland compositor built on wlroots (Umbriel Spicy fork)"
           ],
           "pkgver": [
-            "1.0.0.r2068.fec36d6"
+            "1.1.0.r2212.aac99ee"
           ],
           "pkgrel": [
-            "2"
+            "1"
           ],
           "epoch": [
             "1"
@@ -56775,10 +56775,13 @@
           ],
           "makedepends": [
             "git",
+            "glslang",
             "meson",
             "ninja",
             "nlohmann-json",
             "pkgconf",
+            "python",
+            "vulkan-headers",
             "wayland-protocols"
           ],
           "depends": [
@@ -56788,16 +56791,20 @@
             "jemalloc",
             "lcms2",
             "libdrm",
+            "libei",
             "libdisplay-info",
             "libglvnd",
             "libinput",
+            "libpng",
             "libxcb",
             "libxkbcommon",
             "mesa",
             "pango",
+            "shaderc",
             "pixman",
             "systemd-libs",
             "tomlplusplus",
+            "vulkan-icd-loader",
             "wayland",
             "xcb-util-wm",
             "xorg-xwayland",
@@ -56805,35 +56812,36 @@
             "wlroots0.20"
           ],
           "provides": [
-            "umbriel=1.0.0.r2068.fec36d6",
-            "umbriel-nightly-vulkan=1.0.0.r2068.fec36d6"
+            "umbriel=1.1.0.r2212.aac99ee",
+            "umbriel-nightly-vulkan=1.1.0.r2212.aac99ee"
           ],
           "conflicts": [
             "umbriel",
             "umbriel-git",
-            "umbriel-nightly-vulkan"
+            "umbriel-nightly-vulkan",
+            "umbriel-nightly-vulkan-git"
           ],
           "options": [
             "!debug",
             "lto"
           ],
           "source": [
-            "umbriel::git+https://github.com/ZhangDM-520/umbriel-nightly.git#branch=feat/vulkan-renderer"
+            "git+https://github.com/ZhangDM-520/umbriel-spicy.git#branch=main"
           ],
           "sha256sums": [
             "SKIP"
           ]
         },
         "outputs": {
-          "umbriel-nightly-vulkan-git": {}
+          "umbriel-spicy": {}
         }
       },
       "topology": {},
       "bundle": {
-        "url": "https://github.com/Genarch-project/gsa-recipe/releases/download/catalog-2026-12-28-2/018544c6e634e0440bac934435ed4dfabd21126e60cfa9b69d355f843fe49881.tar.gz",
-        "sha256": "018544c6e634e0440bac934435ed4dfabd21126e60cfa9b69d355f843fe49881"
+        "url": "https://github.com/Genarch-project/gsa-recipe/releases/download/catalog-2026-12-30-1/67bcf64b7104c9621347d11af3991dce4ecac85fa79feab9f208ad437256875e.tar.gz",
+        "sha256": "67bcf64b7104c9621347d11af3991dce4ecac85fa79feab9f208ad437256875e"
       },
-      "source_tree": "8bb6ace8ebcdb11b7bbad767628218052ca1f5db"
+      "source_tree": "a2e93e422879459f847bc8521c8f91a0c17021f0"
     },
     {
       "id": "unixodbc",

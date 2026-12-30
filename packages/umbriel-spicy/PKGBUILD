@@ -6,14 +6,12 @@
 # end of package(). A missing module fails at parse time on purpose.
 source "$startdir/../../lib/pgo.sh"
 
-pkgname=umbriel-nightly-vulkan-git
+pkgname=umbriel-spicy
 _pkgname=umbriel
-# The fork that carries the experimental Vulkan renderer branch.
-_origin='https://github.com/ZhangDM-520/umbriel-nightly'
-pkgver=1.0.0.r2068.fec36d6
-pkgrel=2
+pkgver=1.1.0.r2212.aac99ee
+pkgrel=1
 epoch=1
-pkgdesc='A Wayland compositor built on wlroots (nightly Vulkan renderer branch)'
+pkgdesc='A Wayland compositor built on wlroots (Umbriel Spicy fork)'
 arch=('x86_64' 'aarch64')
 url='https://github.com/noctalia-dev/umbriel'
 license=('MIT')
@@ -28,16 +26,20 @@ depends=(
   'jemalloc'
   'lcms2'
   'libdrm'
+  'libei'
   'libdisplay-info'
   'libglvnd'
   'libinput'
+  'libpng'
   'libxcb'
   'libxkbcommon'
   'mesa'
   'pango'
+  'shaderc'
   'pixman'
   'systemd-libs'
   'tomlplusplus'
+  'vulkan-icd-loader'
   'wayland'
   'xcb-util-wm'
   'xorg-xwayland'   # the Xwayland binary, launched on demand (PACKAGING.md)
@@ -50,19 +52,22 @@ depends=(
 )
 makedepends=(
   'git'             # VCS source (pkgver, vcs_tag)
+  'glslang'
   'meson'
   'ninja'
   'nlohmann-json'
   'pkgconf'
+  'python'
+  'vulkan-headers'
   'wayland-protocols'
 )
 provides=("umbriel=${pkgver}" "umbriel-nightly-vulkan=${pkgver}")
-conflicts=('umbriel' 'umbriel-git' 'umbriel-nightly-vulkan')
-source=("${_pkgname}::git+${_origin}.git#branch=feat/vulkan-renderer")
+conflicts=('umbriel' 'umbriel-git' 'umbriel-nightly-vulkan' 'umbriel-nightly-vulkan-git')
+source=('git+https://github.com/ZhangDM-520/umbriel-spicy.git#branch=main')
 sha256sums=('SKIP')
 
 pkgver() {
-  cd "${_pkgname}"
+  cd "${pkgname}"
 
   # Upstream tracks the version in a VERSION file (meson reads it through
   # `version: files('VERSION')`).
@@ -75,7 +80,7 @@ pkgver() {
 }
 
 prepare() {
-  cd "${_pkgname}"
+  cd "${pkgname}"
 }
 
 build() {
@@ -144,7 +149,7 @@ build() {
   # instrument leg then reuses phase 2's profile-use options, produces no
   # gcda at all, and the floor guard silently falls back to a plain build.
   rm -rf build-release
-  arch-meson "${_pkgname}" build-release "${meson_flags[@]}" \
+  arch-meson "${pkgname}" build-release "${meson_flags[@]}" \
     -Db_lto=false -Dtests=enabled -Dharness=enabled
   meson compile -C build-release
 
@@ -156,7 +161,7 @@ build() {
   pgo_train_meson build-release 120
   local _bin="build-release/${_pkgname}"
   "$_bin" config schema --json >/dev/null 2>&1 || true
-  "$_bin" config validate -c "${_pkgname}/examples/config.toml" >/dev/null 2>&1 || true
+  "$_bin" config validate -c "${pkgname}/examples/config.toml" >/dev/null 2>&1 || true
   "$_bin" --version >/dev/null 2>&1 || true
   "$_bin" --help >/dev/null 2>&1 || true
 
@@ -172,7 +177,7 @@ build() {
     CFLAGS="$_final_cflags"
     CXXFLAGS="$_final_cxxflags"
     LDFLAGS="$_final_ldflags"
-    meson setup --buildtype=plain --reconfigure "${_pkgname}" build-release \
+    meson setup --buildtype=plain --reconfigure "${pkgname}" build-release \
       -Dc_args="$CFLAGS" \
       -Dcpp_args="$CXXFLAGS" \
       -Dc_link_args="$LDFLAGS" \
@@ -194,7 +199,7 @@ build() {
     CFLAGS="$_final_cflags -fprofile-use=$_pgo_dir -Wno-error=missing-profile -Wno-error=coverage-mismatch"
     CXXFLAGS="$_final_cxxflags -fprofile-use=$_pgo_dir -Wno-error=missing-profile -Wno-error=coverage-mismatch"
     LDFLAGS="$_final_ldflags"
-    meson setup --buildtype=plain --reconfigure "${_pkgname}" build-release \
+    meson setup --buildtype=plain --reconfigure "${pkgname}" build-release \
       -Dc_args="$CFLAGS" \
       -Dcpp_args="$CXXFLAGS" \
       -Dc_link_args="$LDFLAGS" \
@@ -210,7 +215,7 @@ package() {
 
   # PACKAGING.md's installed layout: the MIT license travels in the upstream
   # tree and lands beside the payload.
-  install -Dm644 "${_pkgname}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 "${pkgname}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 
   # Fatal shared gate (lib/pgo.sh) — last statement on purpose: nothing may
   # be added to $pkgdir after the payload is verified. The extra literal is
