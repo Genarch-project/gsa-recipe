@@ -36746,10 +36746,10 @@
             "Firmware files for Linux"
           ],
           "pkgver": [
-            "20261019"
+            "20261224"
           ],
           "pkgrel": [
-            "1"
+            "4"
           ],
           "epoch": [
             "1"
@@ -36774,13 +36774,13 @@
             "!strip"
           ],
           "source": [
-            "git+https://gitlab.com/kernel-firmware/linux-firmware.git?signed#tag=20261019"
+            "git+https://gitlab.com/kernel-firmware/linux-firmware.git?signed#tag=20261224"
           ],
           "validpgpkeys": [
             "4CDE8575E547BF835FE15807A31B6BD72486CFD6"
           ],
           "b2sums": [
-            "2f7be410418f233e0b95435fe3722ab7cf41bdd472b7f48bde9233e04fcf03a9648b59f3674c61571f8f7e8909bdbc6f8dfa5dbc0b9aefe419023758f3bff678"
+            "ac86a1ba5eb6414b0ff7b1d52e1ec61c840a7f7a4c457597e874675df4c0d7ed5b3b22927a85ccbb64642c8dd46f2eb264eb976b0b75e651b2b2fab13882e7b1"
           ]
         },
         "outputs": {
@@ -36825,7 +36825,7 @@
             "license": [
               "LicenseRef-WHENCE",
               "LicenseRef-amd-sev",
-              "LicenseRef-amd_pmf",
+              "LicenseRef-amd-pmf",
               "LicenseRef-amdnpu"
             ],
             "depends": [
@@ -36876,10 +36876,10 @@
         "LICENSES/0BSD.txt": "../LICENSE"
       },
       "bundle": {
-        "url": "https://github.com/Genarch-project/gsa-recipe/releases/download/catalog-2026-12-28-2/433c06bcfb34326fa467dd280667b61fe14131370bbd66a0ebc74d0ba1ae192e.tar.gz",
-        "sha256": "433c06bcfb34326fa467dd280667b61fe14131370bbd66a0ebc74d0ba1ae192e"
+        "url": "https://github.com/Genarch-project/gsa-recipe/releases/download/catalog-2026-12-31-1/5de5086b0c068628391e4964edad228916c8a711051356ed7bb6d437bc3cf138.tar.gz",
+        "sha256": "5de5086b0c068628391e4964edad228916c8a711051356ed7bb6d437bc3cf138"
       },
-      "source_tree": "098f175f4dc296ce359cc164e0c6745bd3faab54"
+      "source_tree": "1329c69c711daee40c39da7bdb03d0577c6b83d6"
     },
     {
       "id": "linux-tools",

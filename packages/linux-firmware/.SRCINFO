@@ -1,7 +1,7 @@
 pkgbase = linux-firmware
 	pkgdesc = Firmware files for Linux
-	pkgver = 20261019
-	pkgrel = 1
+	pkgver = 20261224
+	pkgrel = 4
 	epoch = 1
 	url = https://gitlab.com/kernel-firmware/linux-firmware
 	arch = any
@@ -12,9 +12,9 @@ pkgbase = linux-firmware
 	makedepends = rdfind
 	options = !debug
 	options = !strip
-	source = git+https://gitlab.com/kernel-firmware/linux-firmware.git?signed#tag=20261019
+	source = git+https://gitlab.com/kernel-firmware/linux-firmware.git?signed#tag=20261224
 	validpgpkeys = 4CDE8575E547BF835FE15807A31B6BD72486CFD6
-	b2sums = 2f7be410418f233e0b95435fe3722ab7cf41bdd472b7f48bde9233e04fcf03a9648b59f3674c61571f8f7e8909bdbc6f8dfa5dbc0b9aefe419023758f3bff678
+	b2sums = ac86a1ba5eb6414b0ff7b1d52e1ec61c840a7f7a4c457597e874675df4c0d7ed5b3b22927a85ccbb64642c8dd46f2eb264eb976b0b75e651b2b2fab13882e7b1
 
 pkgname = linux-firmware
 	pkgdesc = Firmware files for Linux - Default set (trimmed to AMD Strix Halo hardware)
@@ -40,7 +40,7 @@ pkgname = linux-firmware-amd
 	pkgdesc = Firmware files for Linux - Firmware for non-GPU AMD devices (SEV, XDNA NPU, TEE)
 	license = LicenseRef-WHENCE
 	license = LicenseRef-amd-sev
-	license = LicenseRef-amd_pmf
+	license = LicenseRef-amd-pmf
 	license = LicenseRef-amdnpu
 	depends = linux-firmware-whence
 
