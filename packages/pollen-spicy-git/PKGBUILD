@@ -1,0 +1,99 @@
+# Maintainer: Noctalia Team <team@noctalia.dev>
+
+pkgname=pollen-spicy-git
+pkgver=1.3.1.r1189.gaba5a66c4
+pkgrel=1
+pkgdesc='Pollen desktop suite with the Umbriel Spicy Vulkan renderer'
+arch=('x86_64' 'aarch64')
+url='https://github.com/noctalia-dev/pollen'
+license=('MIT')
+options=('!debug' 'lto')
+depends=(
+  'acl' 'adwaita-icon-theme' 'bash' 'cairo' 'curl' 'dbus' 'dconf' 'fontconfig' 'freetype2'
+  'glib2' 'glibc' 'gsettings-desktop-schemas' 'gvfs' 'harfbuzz' 'hicolor-icon-theme'
+  'jemalloc' 'lcms2' 'libarchive' 'libassuan' 'libdisplay-info' 'libdrm' 'libei' 'libgcc'
+  'libglvnd' 'libgpg-error' 'libical' 'libinput' 'libjxl' 'libpipewire' 'libpng'
+  'libqalculate' 'librsvg' 'libsecret' 'libsndfile' 'libsodium' 'libstdc++' 'libwebp'
+  'libwireplumber' 'libxcb' 'libxcrypt' 'libxcursor' 'libxkbcommon' 'libxml2' 'md4c' 'mesa'
+  'pam' 'pango' 'pipewire' 'pixman' 'polkit' 'sdbus-cpp' 'shaderc' 'shared-mime-info' 'systemd-libs'
+  'tomlplusplus' 'ttf-font' 'udisks2' 'vulkan-driver' 'vulkan-icd-loader' 'wayland' 'wireplumber' 'wlroots0.20>=0.20.1' 'xcb-util-wm'
+  'xdg-desktop-portal' 'xdg-desktop-portal-gtk' 'xorg-xwayland' 'xz' 'zlib'
+)
+makedepends=('git' 'glslang' 'meson' 'ninja' 'nlohmann-json' 'pkgconf' 'stb' 'vulkan-headers' 'wayland-protocols>=1.49')
+optdepends=(
+  'kitty: terminal opened by the default shortcut'
+  'accountsservice: manage user accounts in Settings'
+  'bluez: Bluetooth'
+  'networkmanager: network controls'
+  'power-profiles-daemon: power profiles'
+  'upower: battery status'
+  'ddcutil: brightness of external displays'
+  'gpu-screen-recorder: screen recording'
+  'xdg-terminal-exec: choose the default terminal'
+  'libheif: HEIF and AVIF images'
+  'ffmpeg: video and audio thumbnails and metadata'
+  'ffmpegthumbnailer: filmstrip edges on video thumbnails'
+  'poppler: PDF thumbnails and metadata'
+  'bat: syntax highlighting in text previews'
+  'bubblewrap: sandbox for installed thumbnailers'
+  '7zip: encrypted 7z archives'
+  'glib-networking: secure WebDAV'
+  'gvfs-smb: SMB network locations'
+  'gvfs-dnssd: network discovery'
+  'gvfs-mtp: phones and media devices'
+)
+provides=("pollen-spicy=$pkgver" "pollen=$pkgver" "umbriel=$pkgver" "luciole=$pkgver" "pinentry-pollen=$pkgver" "pollen-calc=$pkgver")
+backup=('etc/pam.d/pollen-login' 'etc/pam.d/pollen-login-greeter')
+conflicts=('pollen-spicy' 'pollen' 'pollen-git' 'umbriel' 'luciole' 'pinentry-pollen' 'pollen-calc' 'xdg-desktop-portal-umbriel')
+source=('pollen-spicy::git+https://github.com/ZhangDM-520/pollen-spicy.git#branch=spicy')
+b2sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/pollen-spicy"
+  local version
+  version=$(<VERSION)
+  printf '%s.r%s.g%s\n' "${version//-/}" "$(git rev-list --count HEAD)" "$(git rev-parse --short=9 HEAD)"
+}
+
+prepare() {
+  local header="$srcdir/pollen-spicy/luciole/src/thumbnails/thumbnail_provider.h"
+
+  # GCC 17 does not pull in <string> through the other headers.
+  if [[ -f "$header" ]] && ! grep -Fxq '#include <string>' "$header"; then
+    sed -i '/^#include <string_view>$/i #include <string>' "$header"
+  fi
+}
+
+build() {
+  arch-meson "$srcdir/pollen-spicy" "$srcdir/build" --reconfigure --buildtype=plain \
+    -Db_lto=true \
+    -Dtests=disabled \
+    -Dumbriel=enabled \
+    -Ddesktop=enabled \
+    -Dsettings=enabled \
+    -Dluciole=enabled \
+    -Dsession=enabled \
+    -Dgreeter=enabled \
+    -Dpinentry=enabled \
+    -Dportal=enabled \
+    -Dcalculator=enabled \
+    -Dumbriel_harness=disabled \
+    -Dgreeter_init=systemd \
+    -Dgreeter_service_dir=/usr/lib/systemd/system \
+    -Dgreeter_dependencies=dbus.service \
+    -Dgreeter_user=pollen-greeter \
+    -Dgreeter_state_dir=/var/lib/pollen-greeter
+  meson compile -C "$srcdir/build"
+}
+
+package() {
+  meson install -C "$srcdir/build" --no-rebuild --destdir "$pkgdir"
+  install -Dm644 "$srcdir/pollen-spicy/packaging/arch/pollen-login.pam" "$pkgdir/etc/pam.d/pollen-login"
+  install -Dm644 "$srcdir/pollen-spicy/packaging/arch/pollen-login-greeter.pam" "$pkgdir/etc/pam.d/pollen-login-greeter"
+  install -Dm644 "$srcdir/pollen-spicy/packaging/arch/pollen-greeter.sysusers" "$pkgdir/usr/lib/sysusers.d/pollen-greeter.conf"
+  local file
+  for file in LICENSE portal/LICENSE umbriel/umbrielfx/LICENSE toolkit/assets/fonts/tabler-icons-license.txt \
+    third_party/luau/{LICENSE,lua_LICENSE}.txt third_party/wuffs/LICENSE-MIT; do
+    install -Dm644 "$srcdir/pollen-spicy/$file" "$pkgdir/usr/share/licenses/$pkgname/${file//\//-}"
+  done
+}

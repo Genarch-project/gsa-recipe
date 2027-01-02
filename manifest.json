@@ -46031,6 +46031,361 @@
       "source_tree": "50f402bb72a79f90621920351e0632e194afe665"
     },
     {
+      "id": "pollen-git",
+      "path": "packages/pollen-git",
+      "groups": [
+        "app"
+      ],
+      "tags": [
+        "toolchain=gcc"
+      ],
+      "update_mode": "devel",
+      "stock": {},
+      "srcinfo": {
+        "base": {
+          "pkgbase": [
+            "pollen-git"
+          ],
+          "pkgdesc": [
+            "A Linux desktop that's easy to learn and yours to shape"
+          ],
+          "pkgver": [
+            "1.3.1.r1165.g62b4693d5"
+          ],
+          "pkgrel": [
+            "1"
+          ],
+          "url": [
+            "https://github.com/noctalia-dev/pollen"
+          ],
+          "arch": [
+            "x86_64",
+            "aarch64"
+          ],
+          "license": [
+            "MIT"
+          ],
+          "makedepends": [
+            "git",
+            "meson",
+            "ninja",
+            "nlohmann-json",
+            "pkgconf",
+            "stb",
+            "wayland-protocols>=1.49"
+          ],
+          "depends": [
+            "acl",
+            "adwaita-icon-theme",
+            "bash",
+            "cairo",
+            "curl",
+            "dbus",
+            "dconf",
+            "fontconfig",
+            "freetype2",
+            "glib2",
+            "glibc",
+            "gsettings-desktop-schemas",
+            "gvfs",
+            "harfbuzz",
+            "hicolor-icon-theme",
+            "jemalloc",
+            "lcms2",
+            "libarchive",
+            "libassuan",
+            "libdisplay-info",
+            "libdrm",
+            "libei",
+            "libgcc",
+            "libglvnd",
+            "libgpg-error",
+            "libical",
+            "libinput",
+            "libjxl",
+            "libpipewire",
+            "libpng",
+            "libqalculate",
+            "librsvg",
+            "libsecret",
+            "libsndfile",
+            "libsodium",
+            "libstdc++",
+            "libwebp",
+            "libwireplumber",
+            "libxcb",
+            "libxcrypt",
+            "libxcursor",
+            "libxkbcommon",
+            "libxml2",
+            "md4c",
+            "mesa",
+            "pam",
+            "pango",
+            "pipewire",
+            "pixman",
+            "polkit",
+            "sdbus-cpp",
+            "shared-mime-info",
+            "systemd-libs",
+            "tomlplusplus",
+            "ttf-font",
+            "udisks2",
+            "wayland",
+            "wireplumber",
+            "wlroots0.20>=0.20.1",
+            "xcb-util-wm",
+            "xdg-desktop-portal",
+            "xdg-desktop-portal-gtk",
+            "xorg-xwayland",
+            "xz",
+            "zlib"
+          ],
+          "optdepends": [
+            "kitty: terminal opened by the default shortcut",
+            "accountsservice: manage user accounts in Settings",
+            "bluez: Bluetooth",
+            "networkmanager: network controls",
+            "power-profiles-daemon: power profiles",
+            "upower: battery status",
+            "ddcutil: brightness of external displays",
+            "gpu-screen-recorder: screen recording",
+            "xdg-terminal-exec: choose the default terminal",
+            "libheif: HEIF and AVIF images",
+            "ffmpeg: video and audio thumbnails and metadata",
+            "ffmpegthumbnailer: filmstrip edges on video thumbnails",
+            "poppler: PDF thumbnails and metadata",
+            "bat: syntax highlighting in text previews",
+            "bubblewrap: sandbox for installed thumbnailers",
+            "7zip: encrypted 7z archives",
+            "glib-networking: secure WebDAV",
+            "gvfs-smb: SMB network locations",
+            "gvfs-dnssd: network discovery",
+            "gvfs-mtp: phones and media devices"
+          ],
+          "provides": [
+            "pollen=1.3.1.r1165.g62b4693d5",
+            "umbriel=1.3.1.r1165.g62b4693d5",
+            "luciole=1.3.1.r1165.g62b4693d5",
+            "pinentry-pollen=1.3.1.r1165.g62b4693d5",
+            "pollen-calc=1.3.1.r1165.g62b4693d5"
+          ],
+          "conflicts": [
+            "pollen",
+            "umbriel",
+            "luciole",
+            "pinentry-pollen",
+            "pollen-calc",
+            "xdg-desktop-portal-umbriel"
+          ],
+          "options": [
+            "!debug"
+          ],
+          "backup": [
+            "etc/pam.d/pollen-login",
+            "etc/pam.d/pollen-login-greeter"
+          ],
+          "source": [
+            "pollen::git+https://github.com/ZhangDM-520/pollen.git#branch=nightly"
+          ],
+          "b2sums": [
+            "SKIP"
+          ]
+        },
+        "outputs": {
+          "pollen-git": {}
+        }
+      },
+      "topology": {},
+      "bundle": {
+        "url": "https://github.com/Genarch-project/gsa-recipe/releases/download/catalog-2027-01-02-1/d4db5c5deeddb5312602658b4f96b098305bcb1505ab1edd829aedc917b75b63.tar.gz",
+        "sha256": "d4db5c5deeddb5312602658b4f96b098305bcb1505ab1edd829aedc917b75b63"
+      },
+      "source_tree": "49938f19f7086c728f1a9c2f738cd2b407783067"
+    },
+    {
+      "id": "pollen-spicy-git",
+      "path": "packages/pollen-spicy-git",
+      "groups": [
+        "app"
+      ],
+      "tags": [
+        "toolchain=gcc"
+      ],
+      "update_mode": "devel",
+      "stock": {},
+      "srcinfo": {
+        "base": {
+          "pkgbase": [
+            "pollen-spicy-git"
+          ],
+          "pkgdesc": [
+            "Pollen desktop suite with the Umbriel Spicy Vulkan renderer"
+          ],
+          "pkgver": [
+            "1.3.1.r1189.gaba5a66c4"
+          ],
+          "pkgrel": [
+            "1"
+          ],
+          "url": [
+            "https://github.com/noctalia-dev/pollen"
+          ],
+          "arch": [
+            "x86_64",
+            "aarch64"
+          ],
+          "license": [
+            "MIT"
+          ],
+          "makedepends": [
+            "git",
+            "glslang",
+            "meson",
+            "ninja",
+            "nlohmann-json",
+            "pkgconf",
+            "stb",
+            "vulkan-headers",
+            "wayland-protocols>=1.49"
+          ],
+          "depends": [
+            "acl",
+            "adwaita-icon-theme",
+            "bash",
+            "cairo",
+            "curl",
+            "dbus",
+            "dconf",
+            "fontconfig",
+            "freetype2",
+            "glib2",
+            "glibc",
+            "gsettings-desktop-schemas",
+            "gvfs",
+            "harfbuzz",
+            "hicolor-icon-theme",
+            "jemalloc",
+            "lcms2",
+            "libarchive",
+            "libassuan",
+            "libdisplay-info",
+            "libdrm",
+            "libei",
+            "libgcc",
+            "libglvnd",
+            "libgpg-error",
+            "libical",
+            "libinput",
+            "libjxl",
+            "libpipewire",
+            "libpng",
+            "libqalculate",
+            "librsvg",
+            "libsecret",
+            "libsndfile",
+            "libsodium",
+            "libstdc++",
+            "libwebp",
+            "libwireplumber",
+            "libxcb",
+            "libxcrypt",
+            "libxcursor",
+            "libxkbcommon",
+            "libxml2",
+            "md4c",
+            "mesa",
+            "pam",
+            "pango",
+            "pipewire",
+            "pixman",
+            "polkit",
+            "sdbus-cpp",
+            "shaderc",
+            "shared-mime-info",
+            "systemd-libs",
+            "tomlplusplus",
+            "ttf-font",
+            "udisks2",
+            "vulkan-driver",
+            "vulkan-icd-loader",
+            "wayland",
+            "wireplumber",
+            "wlroots0.20>=0.20.1",
+            "xcb-util-wm",
+            "xdg-desktop-portal",
+            "xdg-desktop-portal-gtk",
+            "xorg-xwayland",
+            "xz",
+            "zlib"
+          ],
+          "optdepends": [
+            "kitty: terminal opened by the default shortcut",
+            "accountsservice: manage user accounts in Settings",
+            "bluez: Bluetooth",
+            "networkmanager: network controls",
+            "power-profiles-daemon: power profiles",
+            "upower: battery status",
+            "ddcutil: brightness of external displays",
+            "gpu-screen-recorder: screen recording",
+            "xdg-terminal-exec: choose the default terminal",
+            "libheif: HEIF and AVIF images",
+            "ffmpeg: video and audio thumbnails and metadata",
+            "ffmpegthumbnailer: filmstrip edges on video thumbnails",
+            "poppler: PDF thumbnails and metadata",
+            "bat: syntax highlighting in text previews",
+            "bubblewrap: sandbox for installed thumbnailers",
+            "7zip: encrypted 7z archives",
+            "glib-networking: secure WebDAV",
+            "gvfs-smb: SMB network locations",
+            "gvfs-dnssd: network discovery",
+            "gvfs-mtp: phones and media devices"
+          ],
+          "provides": [
+            "pollen-spicy=1.3.1.r1189.gaba5a66c4",
+            "pollen=1.3.1.r1189.gaba5a66c4",
+            "umbriel=1.3.1.r1189.gaba5a66c4",
+            "luciole=1.3.1.r1189.gaba5a66c4",
+            "pinentry-pollen=1.3.1.r1189.gaba5a66c4",
+            "pollen-calc=1.3.1.r1189.gaba5a66c4"
+          ],
+          "conflicts": [
+            "pollen-spicy",
+            "pollen",
+            "pollen-git",
+            "umbriel",
+            "luciole",
+            "pinentry-pollen",
+            "pollen-calc",
+            "xdg-desktop-portal-umbriel"
+          ],
+          "options": [
+            "!debug",
+            "lto"
+          ],
+          "backup": [
+            "etc/pam.d/pollen-login",
+            "etc/pam.d/pollen-login-greeter"
+          ],
+          "source": [
+            "pollen-spicy::git+https://github.com/ZhangDM-520/pollen-spicy.git#branch=spicy"
+          ],
+          "b2sums": [
+            "SKIP"
+          ]
+        },
+        "outputs": {
+          "pollen-spicy-git": {}
+        }
+      },
+      "topology": {},
+      "bundle": {
+        "url": "https://github.com/Genarch-project/gsa-recipe/releases/download/catalog-2027-01-02-1/0f9dfd4577608fbb5fb175f9eda7edaf564804a3d5d9addfc70a7a709eb09e13.tar.gz",
+        "sha256": "0f9dfd4577608fbb5fb175f9eda7edaf564804a3d5d9addfc70a7a709eb09e13"
+      },
+      "source_tree": "963c43ca78cbb5c3b95318d43a558f628304a33d"
+    },
+    {
       "id": "poppler",
       "path": "packages/poppler",
       "groups": [
