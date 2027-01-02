@@ -380,3 +380,28 @@ pgo_train_umbriel() {
     return 0
   )
 }
+
+# Keep one build directory so GCC finds the Umbriel suite's training profiles.
+pgo_build_pollen_umbriel() {
+  local source_dir=$1 build_dir=$2 pgo_min_gcda=$3
+  # Cached instrumented objects can point at a different build directory.
+  local -x SCCACHE_RECACHE=1 CCACHE_DISABLE=1
+  shift 3
+  local gcda_count
+
+  rm -rf -- "$build_dir"
+  arch-meson "$source_dir" "$build_dir" --buildtype=plain "$@" \
+    -Dtests=enabled -Db_pgo=generate -Db_lto=false || return 1
+  ninja -C "$build_dir" meson-test-prereq || return 1
+  pgo_train_meson "$build_dir" 180 --suite umbriel
+
+  gcda_count=$(find "$build_dir/umbriel" -path "$build_dir/umbriel/tests" -prune \
+    -o -name '*.gcda' -type f -print | wc -l)
+  if (( gcda_count < pgo_min_gcda )); then
+    _pgo_fail "PGO profile incomplete: $gcda_count Umbriel .gcda files, need $pgo_min_gcda"
+  fi
+  printf 'PGO profile collected (%s Umbriel .gcda files)\n' "$gcda_count"
+
+  meson configure "$build_dir" -Dtests=disabled -Db_pgo=use -Db_lto=true || return 1
+  meson compile -C "$build_dir"
+}

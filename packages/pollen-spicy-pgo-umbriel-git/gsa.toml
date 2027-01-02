@@ -1,0 +1,4 @@
+id = "pollen-spicy-pgo-umbriel-git"
+groups = ["app"]
+update_mode = "devel"
+tags = ["toolchain=gcc"]
